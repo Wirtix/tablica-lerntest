@@ -2,22 +2,34 @@ import { useSync } from '@tldraw/sync'
 import { ReactNode, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Tldraw } from 'tldraw'
+import { getSyncServerOrigin } from '../apiConfig'
 import { getBookmarkPreview } from '../getBookmarkPreview'
 import { multiplayerAssetStore } from '../multiplayerAssetStore'
 
 export function Room() {
 	const { roomId } = useParams<{ roomId: string }>()
+	const resolvedRoomId = roomId?.trim()
+	const syncServerOrigin = getSyncServerOrigin()
+
+	if (!resolvedRoomId) {
+		return (
+			<RoomWrapper roomId={resolvedRoomId}>
+				<div className="RoomWrapper-content">Unable to determine room id.</div>
+			</RoomWrapper>
+		)
+	}
 
 	// Create a store connected to multiplayer.
 	const store = useSync({
 		// We need to know the websockets URI...
-		uri: `${window.location.origin}/api/connect/${roomId}`,
+		uri: `${syncServerOrigin}/api/connect/${resolvedRoomId}`,
 		// ...and how to handle static assets like images & videos
 		assets: multiplayerAssetStore,
+		roomId: resolvedRoomId,
 	})
 
 	return (
-		<RoomWrapper roomId={roomId}>
+		<RoomWrapper roomId={resolvedRoomId}>
 			<Tldraw
 				// we can pass the connected store into the Tldraw component which will handle
 				// loading states & enable multiplayer UX like cursors & a presence menu

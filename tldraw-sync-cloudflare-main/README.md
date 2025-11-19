@@ -44,6 +44,12 @@ cloudflare workers backend via the [cloudflare vite
 plugin](https://developers.cloudflare.com/workers/vite-plugin/). The app & server should now be
 running at http://localhost:5137.
 
+> [!TIP]
+> If you need to point the client at a worker running on a different origin (for example when
+> running `wrangler dev` separately), set `VITE_SYNC_SERVER_ORIGIN` in your `.env` file to the full
+> origin of that worker (e.g. `http://127.0.0.1:8787`). The client defaults to `window.location.origin`
+> when the variable is not provided.
+
 The backend worker is under [`worker`](./worker/), and is split across several files:
 
 - **[`worker/worker.ts`](./worker/worker.ts):** the main entrypoint to the worker, defining each
